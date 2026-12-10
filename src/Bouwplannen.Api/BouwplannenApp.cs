@@ -5,6 +5,7 @@ using Bouwplannen.Api.Projects;
 using Bouwplannen.Api.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
 
@@ -43,6 +44,13 @@ public static class BouwplannenApp
             o.KnownProxies.Clear();
             o.ForwardLimit = 2;
         });
+
+        // The keys that protect the login cookie live in the data folder. Inside the container they would be
+        // lost with every update, which logs everyone out.
+        var storage = builder.Configuration.GetSection(StorageOptions.Section).Get<StorageOptions>() ?? new StorageOptions();
+        builder.Services.AddDataProtection()
+            .SetApplicationName("Bouwplannen")
+            .PersistKeysToFileSystem(CreateKeysDirectory(storage.DataDirectory));
 
         builder.Services
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -122,6 +130,15 @@ public static class BouwplannenApp
             if (moved > 0) app.Logger.LogInformation("{Count} projecten zonder groep in de privégroep van {Username} gezet", moved, admin.Username);
         }
         return app;
+    }
+
+    private static DirectoryInfo CreateKeysDirectory(string dataDirectory)
+    {
+        var keys = Directory.CreateDirectory(Path.Combine(Path.GetFullPath(dataDirectory), "keys"));
+        // Only for the owner: these keys can be used to forge a login.
+        if (!OperatingSystem.IsWindows())
+            keys.UnixFileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+        return keys;
     }
 }
 

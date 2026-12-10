@@ -19,6 +19,7 @@ public static class AccountTests
         ("changing requests without the app header are refused (CSRF)", Csrf),
         ("cookie is HttpOnly and SameSite=Strict", CookieFlags),
         ("me: user, admin flag, private group", Me),
+        ("login survives a restart, keys are in the data folder", LoginSurvivesRestart),
         ("logout and log out everywhere", Logout),
         ("password change: old sessions end, new password works", PasswordChange),
         ("groups: create, add member, member sees shared projects", GroupSharing),
@@ -49,6 +50,27 @@ public static class AccountTests
         Assert.Equal(wrong.GetProperty("title").GetString(), unknown.GetProperty("title").GetString());
         Assert.Equal(401, unknown.GetProperty("status").GetInt32());
     });
+
+    private static async Task LoginSurvivesRestart()
+    {
+        var dir = TestHost.NewDataDirectory();
+        try
+        {
+            HttpClient http;
+            await using (var h = await TestHost.StartAsync(dir)) http = (await h.LoginAsync("hans")).Http;
+
+            // Without this check the test would also pass with keys in the home folder of whoever runs it.
+            Assert.True(Directory.GetFiles(Path.Combine(dir, "keys"), "key-*.xml").Length > 0);
+
+            await using (var h = await TestHost.StartAsync(dir))
+                Assert.Equal(HttpStatusCode.OK, (await http.GetAsync(new Uri(h.BaseAddress, "/api/auth/me"))).StatusCode);
+            http.Dispose();
+        }
+        finally
+        {
+            TestHost.DeleteFolder(dir);
+        }
+    }
 
     private static Task LoginThrottle() => WithHost(async h =>
     {

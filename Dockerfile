@@ -1,5 +1,5 @@
 # Build
-FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 WORKDIR /src
 COPY Bouwplannen.slnx ./
 COPY src/Bouwplannen.Api/Bouwplannen.Api.csproj src/Bouwplannen.Api/
@@ -8,7 +8,7 @@ COPY src/ src/
 RUN dotnet publish src/Bouwplannen.Api/Bouwplannen.Api.csproj -c Release -o /app --no-restore
 
 # Run
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1
 WORKDIR /app
 COPY --from=build /app ./
 ENV ASPNETCORE_HTTP_PORTS=8080 \

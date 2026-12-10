@@ -1,6 +1,6 @@
 # Bouwplannen – backend
 
-.NET 10 Web API (minimal APIs) die de projecten van de [Bouwplannen-app](https://github.com/hjeverts/bouwplannen_frontend) bewaart, zodat tablet, telefoon en pc dezelfde metingen zien.
+.NET 11 Web API (minimal APIs) die de projecten van de [Bouwplannen-app](https://github.com/hjeverts/bouwplannen_frontend) bewaart, zodat tablet, telefoon en pc dezelfde metingen zien.
 
 ## Ontwerpkeuzes
 

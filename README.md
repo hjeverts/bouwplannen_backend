@@ -5,7 +5,7 @@
 ## Ontwerpkeuzes
 
 - **De metingen zijn van de app.** De server bewaart per project de naam, tijdstippen, groep, de instellingen (`settings`, bijv. de eenheid voor maten) en de lijst `items` precies zoals de frontend ze stuurt. Nieuwe soorten metingen in de app vragen dus geen wijziging in de backend.
-- **Opslag als JSON-bestanden** in de datamap: `projects/<id>.json` per project en `accounts.json` met gebruikers en groepen. Snel, transparant en makkelijk te back-uppen. Schrijven is atomair (tijdelijk bestand + rename). Alle projectopslag gaat via `IProjectRepository`, dus een database-variant kan later zonder de endpoints te raken.
+- **Opslag als JSON-bestanden** in de datamap: `projects/<id>.json` per project en `accounts.json` met gebruikers en groepen. In `keys/` staan de sleutels voor de login-cookie; daardoor blijft iedereen ingelogd na een update. Houd die map privé. Snel, transparant en makkelijk te back-uppen. Schrijven is atomair (tijdelijk bestand + rename). Alle projectopslag gaat via `IProjectRepository`, dus een database-variant kan later zonder de endpoints te raken.
 - **Geen externe NuGet-pakketten**: alleen het .NET-framework zelf (cookie-login, rate limiting en PBKDF2 zitten erin).
 - **Synchroniseren zonder dataverlies**: elke wijziging verhoogt `version` (ook als `ETag`). Met `If-Match` schrijf je alleen als niemand anders tussendoor iets heeft veranderd; anders krijg je `409` met de huidige versie. Verwijderde projecten blijven als *tombstone* bestaan, zodat andere apparaten ook horen dat ze weg zijn.
 
